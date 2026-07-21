@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catering Gig Platform</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Background Art -->
+    <div class="bg-gradient">
+        <div class="gradient-circle-1"></div>
+        <div class="gradient-circle-2"></div>
+    </div>
+
+    <!-- Demo Mode Info Banner -->
+    <div id="demo-banner" style="display: none; background: rgba(245, 158, 11, 0.9); color: #000; text-align: center; padding: 0.6rem; font-size: 0.9rem; font-weight: 700; position: relative; z-index: 1000; width: 100%;">
+        ⚠️ Running in Demo Mode (Mock Database). Customize <code>config.js</code> with your Firebase details to go live!
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="brand">
+            <h1>CATERING GIGS</h1>
+        </div>
+        <div class="nav-user">
+            <!-- Navigation Links -->
+            <button id="btn-edit-profile" class="btn btn-secondary" style="display: none;">✏️ My Profile</button>
+            <button id="btn-show-worker" class="btn btn-secondary" style="display: none;">👷 Job Board</button>
+            <button id="btn-recruiter-portal" class="btn btn-secondary" style="display: none; border-color: var(--primary); color: var(--primary);">📋 Recruiter Portal</button>
+            <button id="btn-admin-login" class="btn btn-secondary" style="display: none; border-color: var(--admin-purple); color: var(--admin-purple);">🛡️ Admin Login</button>
+            <button id="btn-admin-panel" class="btn btn-primary" style="display: none; background: var(--admin-purple); color: #fff;">🛡️ Admin Dashboard</button>
+            
+            <span id="user-name" style="font-weight: 500; margin-left: 1rem;"></span>
+            <span id="user-badge" class="user-badge" style="display: none;"></span>
+            <button id="btn-signout" class="btn btn-danger" style="display: none; padding: 0.4rem 0.8rem; font-size: 0.8rem; margin-left: 0.5rem;">Sign Out</button>
+            <button id="btn-theme-toggle" class="theme-toggle" title="Toggle theme">☀️</button>
+        </div>
+    </header>
+
+    <!-- Main Views Area -->
+    <main>
+        
+        <!-- 1. AUTH VIEW (Login Page) -->
+        <div id="view-auth" class="view active">
+            <div class="auth-container">
+                <div class="auth-logo">CATERING GIGS</div>
+                <p class="auth-subtitle">First-come, first-serve staff dispatcher for event planners, chefs, and catering personnel.</p>
+                
+                <button id="btn-google-login" class="btn-google">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google logo">
+                    Sign in with Google
+                </button>
+                
+                <div style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem; text-align: left; font-size: 0.8rem; color: var(--text-secondary);">
+                    <p style="margin-bottom: 0.5rem; font-weight: 600; color: var(--primary);">💡 Running locally?</p>
+                    <p>If you opened this file directly (<code>file://</code>), Google Login won't work — click the button anyway to enter <strong>Demo Mode</strong> and simulate any role (worker, recruiter, admin).</p>
+                    <p style="margin-top: 0.5rem;">To enable real Google Login, serve the folder via <code>npx serve .</code> or <strong>VS Code Live Server</strong> and set up <code>config.js</code>.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. WORKER DASHBOARD (Default Job Board) -->
+        <div id="view-worker" class="view">
+            <div class="dashboard-header">
+                <div class="dashboard-title">
+                    <h2>Available Catering Gigs</h2>
+                    <p>Browse current offers. Tap book to reserve your spot on a first-come, first-serve basis.</p>
+                </div>
+            </div>
+            
+            <div class="job-grid" id="worker-jobs-list">
+                <!-- Dynamically populated via JS -->
+            </div>
+        </div>
+
+        <!-- 3. RECRUITER REGISTRATION / STATUS VIEW -->
+        <div id="view-recruiter-apply" class="view">
+            <div style="max-width: 600px; margin: 2rem auto; background: var(--bg-card); border: 1px solid var(--border-color); padding: 2.5rem; border-radius: 16px; backdrop-filter: blur(16px);">
+                <div style="font-size: 3rem; margin-bottom: 1rem; text-align: center;">📋</div>
+                <h2 style="font-family: var(--font-heading); font-size: 1.5rem; margin-bottom: 1rem; text-align: center;">Recruiter Account Verification</h2>
+                
+                <!-- State A: Form to Apply -->
+                <div id="recruiter-apply-initial">
+                    <p style="color: var(--text-secondary); line-height: 1.5; margin-bottom: 1.5rem; text-align: center; font-size: 0.95rem;">
+                        Submit your details to apply for Recruiter status. The administrator will review and verify your profile before you can post catering gigs.
+                    </p>
+                    
+                    <form id="recruiter-apply-form">
+                        <div class="form-group">
+                            <label for="apply-company">Company / Organizer Name</label>
+                            <input type="text" id="apply-company" placeholder="e.g. Golden Caterers, Event Management Co." required>
+                        </div>
+                        <div class="form-group">
+                            <label for="apply-contact">Contact Phone Number</label>
+                            <input type="tel" id="apply-contact" placeholder="e.g. +91 98765 43210" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="apply-email">Business Email Address</label>
+                            <input type="email" id="apply-email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="apply-desc">Business Description</label>
+                            <textarea id="apply-desc" rows="3" placeholder="Briefly describe your catering business or event frequency..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 1rem;">
+                            Submit Verification Application
+                        </button>
+                    </form>
+                </div>
+
+                <!-- State B: Pending Approval -->
+                <div id="recruiter-apply-pending" style="display: none; text-align: center;">
+                    <div style="display: inline-block; padding: 0.5rem 1rem; background: rgba(245, 158, 11, 0.15); color: var(--primary); border: 1px solid var(--primary); border-radius: 50px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; margin-bottom: 1.5rem; letter-spacing: 1px;">
+                        ⏳ Status: Pending Admin Review
+                    </div>
+                    <p style="color: var(--text-secondary); line-height: 1.6;">
+                        Your recruiter access application is being evaluated. Once verified, you will be authorized to post jobs and view worker details.
+                    </p>
+                    <div style="margin-top: 1.5rem; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); padding: 1rem; border-radius: 8px; text-align: left; font-size: 0.85rem; line-height: 1.8;">
+                        <strong style="color: var(--primary);">📄 Submitted Application Details:</strong>
+                        <div style="margin-top: 0.75rem; color: var(--text-secondary);">
+                            <div><strong>🏢 Company:</strong> <span id="pending-display-company">—</span></div>
+                            <div><strong>📞 Phone:</strong> <span id="pending-display-phone">—</span></div>
+                            <div><strong>📧 Email:</strong> <span id="pending-display-email">—</span></div>
+                        </div>
+                    </div>
+                    <p style="margin-top: 1.5rem; color: var(--text-muted); font-size: 0.8rem; font-style: italic;">
+                        Ask the master administrator to approve your pending application.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. RECRUITER DASHBOARD (Only for approved recruiters) -->
+        <div id="view-recruiter" class="view">
+            <div class="dashboard-header">
+                <div class="dashboard-title">
+                    <h2>Recruiter Dashboard</h2>
+                    <p>Post new event jobs and keep track of your active staffing requests.</p>
+                </div>
+            </div>
+
+            <div class="recruiter-layout">
+                <!-- Left: Post Form -->
+                <div class="form-card">
+                    <h3 style="margin-bottom: 1.5rem; font-family: var(--font-heading); font-size: 1.1rem; color: var(--primary);">POST A NEW SHIFT</h3>
+                    <form id="job-form">
+                        <div class="form-group">
+                            <label for="job-role">Gig Role Name</label>
+                            <input type="text" id="job-role" placeholder="e.g. Buffet server, Dishwasher" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="job-spots">Required Persons (Count)</label>
+                            <input type="number" id="job-spots" min="1" max="50" placeholder="e.g. 5" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="job-location">Venue Address / Location</label>
+                            <input type="text" id="job-location" placeholder="e.g. Grand Plaza, Bangalore" required>
+                            <small style="color: var(--text-muted); font-size: 0.75rem; margin-top: 0.25rem; display: block;">Maps link will generate automatically.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="job-description">Job Description</label>
+                            <textarea id="job-description" rows="4" placeholder="Briefly describe uniforms, duties, hours, and wages..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 0.5rem;">
+                            🚀 Post Gig Now
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Right: Recruiter List -->
+                <div>
+                    <h3 style="margin-bottom: 1.5rem; font-family: var(--font-heading); font-size: 1.1rem; letter-spacing: 1px;">YOUR ACTIVE JOB POSTINGS</h3>
+                    <div id="recruiter-jobs-list" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        <!-- Dynamically populated via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. ADMIN VIEW (Master control panel) -->
+        <div id="view-admin" class="view">
+            <div class="dashboard-header">
+                <div class="dashboard-title">
+                    <h2 style="color: var(--admin-purple);">🛡️ Admin Control Center</h2>
+                    <p>Complete control to authorize recruiters, manage job listings, and edit user settings.</p>
+                </div>
+                <div>
+                    <button id="btn-admin-close" class="btn btn-secondary">Exit Admin View</button>
+                </div>
+            </div>
+
+            <!-- Stats grid -->
+            <div class="admin-dashboard-stats">
+                <div class="stat-card">
+                    <div class="stat-label">Total Job Listings</div>
+                    <div class="stat-val" id="admin-stats-jobs">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Filled Bookings</div>
+                    <div class="stat-val" id="admin-stats-bookings" style="color: var(--success);">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Registered Accounts</div>
+                    <div class="stat-val" id="admin-stats-users" style="color: var(--admin-purple);">0</div>
+                </div>
+            </div>
+
+            <!-- Split View: Table of postings & table of users -->
+            <div style="display: flex; flex-direction: column; gap: 2.5rem;">
+                
+                <!-- Section 1: Pending Recruiter Approvals -->
+                <div>
+                    <h3 style="margin-bottom: 1rem; font-family: var(--font-heading); font-size: 1.1rem; color: var(--primary); letter-spacing: 1px;">PENDING RECRUITER APPLICATIONS (2-STEP VERIFICATION)</h3>
+                    <div class="admin-table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Applicant Details</th>
+                                    <th>Company / Business Info</th>
+                                    <th>Business Description</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-pending-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Section 2: Table of jobs -->
+                <div>
+                    <h3 style="margin-bottom: 1rem; font-family: var(--font-heading); font-size: 1.1rem; letter-spacing: 1px;">SYSTEM POSTINGS (JOBS)</h3>
+                    <div class="admin-table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Gig Role</th>
+                                    <th>Recruiter</th>
+                                    <th>Location</th>
+                                    <th style="text-align: center;">Capacity</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-jobs-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Section 3: Table of users -->
+                <div>
+                    <h3 style="margin-bottom: 1rem; font-family: var(--font-heading); font-size: 1.1rem; letter-spacing: 1px;">USER DIRECTORY (ROLES MANAGEMENT)</h3>
+                    <div class="admin-table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>User Name / Contact</th>
+                                    <th>Email ID</th>
+                                    <th>Role Setting</th>
+                                    <th>Status Details</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-users-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal 1: Admin Password Modal Overlay -->
+    <div id="admin-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-title" style="color: var(--admin-purple); font-family: var(--font-heading); text-align: center;">🛡️ ADMIN VERIFICATION</div>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); text-align: center; margin-bottom: 1.5rem;">Enter the master administrator password to unlock the controls.</p>
+            <div class="form-group">
+                <input type="password" id="admin-password-input" placeholder="Enter Admin Password..." style="text-align: center;">
+            </div>
+            <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
+                <button id="btn-admin-modal-cancel" class="btn btn-secondary" style="flex: 1; justify-content: center;">Cancel</button>
+                <button id="btn-admin-modal-submit" class="btn btn-primary" style="flex: 1; justify-content: center; background: var(--admin-purple); color: #fff;">Verify</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Worker Profile Setup Modal Overlay (Mandatory on First Login) -->
+    <div id="worker-profile-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 450px;">
+            <div class="modal-title" style="color: var(--primary); font-family: var(--font-heading); text-align: center;">👷 COMPLETE WORKER PROFILE</div>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); text-align: center; margin-bottom: 1.5rem;">Your name, phone, and skill are saved and shared with recruiters when you book a shift.</p>
+            
+            <form id="worker-profile-form">
+                <div class="form-group">
+                    <label for="profile-name">Full Name</label>
+                    <input type="text" id="profile-name" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label for="profile-phone">Contact Phone Number</label>
+                    <input type="tel" id="profile-phone" placeholder="e.g. +91 99887 76655" required>
+                </div>
+                <div class="form-group">
+                    <label for="profile-skills">Specialized Skills / Role Preference</label>
+                    <select id="profile-skills" required>
+                        <option value="" disabled selected>Select your main specialty...</option>
+                        <option value="Sous Chef">Sous Chef / Food Prep</option>
+                        <option value="Buffet Server">Buffet Server / Table Service</option>
+                        <option value="Dishwasher">Dishwasher / Kitchen Helper</option>
+                        <option value="General Hand">General Hand / Setup & Cleanup</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 1rem;">
+                    Save Profile & View Gigs
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 3: Confirm Dialog -->
+    <div id="confirm-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="confirm-icon">⚠️</div>
+            <p class="confirm-text" id="confirm-modal-text">Are you sure?</p>
+            <div class="confirm-actions">
+                <button id="btn-confirm-cancel" class="btn btn-secondary">Cancel</button>
+                <button id="btn-confirm-ok" class="btn btn-danger">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK (v8 Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <!-- Config & Logic -->
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
